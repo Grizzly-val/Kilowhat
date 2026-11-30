@@ -21,9 +21,13 @@ import com.kilowhat.app.data.network.SimulatorApi
 import com.kilowhat.app.data.network.safeApiCall
 
 class KilowhatRepository(
-    private val simulatorApi: SimulatorApi = NetworkModule.simulatorApi,
-    private val backendApi: BackendApi = NetworkModule.backendApi
+    private val simulatorApiProvider: () -> SimulatorApi = { NetworkModule.simulatorApi },
+    private val backendApiProvider: () -> BackendApi = { NetworkModule.backendApi }
 ) {
+    // Resolved on every call so a server address change applies immediately.
+    private val simulatorApi: SimulatorApi get() = simulatorApiProvider()
+    private val backendApi: BackendApi get() = backendApiProvider()
+
     private val json = NetworkModule.json
 
     // ---- Simulator calls (Port 8001) ----
@@ -53,7 +57,7 @@ class KilowhatRepository(
 
     suspend fun getGroupsSummary(): ApiResult<GroupsSummaryResponseDto> = safeApiCall(
         json = json,
-        fallbackNetworkMessage = "Could not reach the SPARK backend. Is the server running on port 8080?"
+        fallbackNetworkMessage = "Could not reach the SPARK backend. Check the server address in Settings."
     ) {
         backendApi.getGroupsSummary()
     }
@@ -75,7 +79,7 @@ class KilowhatRepository(
 
     suspend fun getAppliancesSummary(): ApiResult<List<ApplianceSummaryDto>> = safeApiCall(
         json = json,
-        fallbackNetworkMessage = "Could not reach the SPARK backend. Is the server running on port 8080?"
+        fallbackNetworkMessage = "Could not reach the SPARK backend. Check the server address in Settings."
     ) {
         backendApi.getAppliancesSummary()
     }

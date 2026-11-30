@@ -79,6 +79,8 @@ Inside an Android emulator or phone, `localhost` means *the phone itself*, not y
 | **Phone over USB** | `http://localhost:8080/` | `http://localhost:8001/` | Run `adb reverse tcp:8080 tcp:8080` and `adb reverse tcp:8001 tcp:8001` |
 | **Phone over Wi-Fi** | `http://<your-PC-IP>:8080/` | `http://<your-PC-IP>:8001/` | Find your IP with `ipconfig`; allow ports 8080 and 8001 in Windows Firewall |
 
+These are only the **defaults**. To switch to a different laptop without rebuilding, tap the **gear icon** in the app's top bar and enter the new backend and simulator addresses. Typing just an IP such as `192.168.1.5` fills in `http://` and the port (8080 or 8001). The app remembers your entries; **Reset to default** followed by **Save** restores the built-in values.
+
 ### Step 5: Run the app
 
 1. Open **Android Studio** and choose **Open**, then select the `android` folder.

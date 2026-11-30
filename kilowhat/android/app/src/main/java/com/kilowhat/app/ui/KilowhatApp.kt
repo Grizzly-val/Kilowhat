@@ -27,6 +27,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Power
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.kilowhat.app.ui.settings.ServerSettingsDialog
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Power
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -107,6 +113,8 @@ fun KilowhatApp(viewModel: KilowhatViewModel) {
     val devicesState by viewModel.devicesState.collectAsStateWithLifecycle()
     val detailState by viewModel.detailState.collectAsStateWithLifecycle()
     val namingDialogState by viewModel.namingDialogState.collectAsStateWithLifecycle()
+    val serverConfig by viewModel.serverConfig.collectAsStateWithLifecycle()
+    var isServerSettingsOpen by rememberSaveable { mutableStateOf(false) }
 
     val enableBluetoothLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -181,6 +189,17 @@ fun KilowhatApp(viewModel: KilowhatViewModel) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
+    if (isServerSettingsOpen) {
+        ServerSettingsDialog(
+            currentConfig = serverConfig,
+            onDismiss = { isServerSettingsOpen = false },
+            onSave = { config ->
+                viewModel.updateServerConfig(config)
+                isServerSettingsOpen = false
+            }
+        )
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -217,7 +236,15 @@ fun KilowhatApp(viewModel: KilowhatViewModel) {
                             LiveStatusPill(
                                 text = badgeText,
                                 isWarning = isWarningState,
-                                modifier = Modifier.padding(end = 16.dp)
+                                modifier = Modifier.padding(end = 4.dp)
+                            )
+                        }
+
+                        IconButton(onClick = { isServerSettingsOpen = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.Settings,
+                                contentDescription = "Server settings",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     },
