@@ -27,6 +27,8 @@ SET time_zone = "+00:00";
 -- Table structure for table `appliances`
 --
 
+USE `kilowhat_db`;
+
 CREATE TABLE `appliances` (
   `appliance_rfid` varchar(50) NOT NULL,
   `custom_name` varchar(100) DEFAULT NULL,
