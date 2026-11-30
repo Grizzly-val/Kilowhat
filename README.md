@@ -1,15 +1,31 @@
-# Kilowhat
+# SPARK
 
 **Make any outlet smart. See exactly which appliance is using your electricity.**
 
-Kilowhat is an IoT prototype: a small adapter box that plugs into a regular wall outlet, recognizes each appliance by an RFID tag on its plug, measures how much power it uses, and sends the results to a Kotlin mobile app.
+SPARK is an IoT prototype: a small adapter box that plugs into a regular wall outlet, recognizes each appliance by an RFID tag on its plug, measures how much power it uses, and sends the results to a Kotlin mobile app.
 
-> **Branch: `Kilowhat_python-simulation`**
-> In this branch the hardware adapter is replaced by a Python script, so the whole system (app, backend, database) can be built and tested on one PC without any electronics.
+> The hardware adapter can be replaced by a Python script, so the whole system (app, backend, database) can be built and tested on one PC without any electronics. ESP32 firmware sketches are also included.
+
+The project was previously named Kilowhat. Some identifiers [keep the old name](#6-identifiers-that-keep-the-old-name) for compatibility.
 
 ---
 
 ## 1. How to run
+
+All paths and commands below start from the repository root.
+
+### Repository layout
+
+| Path | Contents |
+| :--- | :--- |
+| `spark/android/` | Android app |
+| `spark/backend/` | Kotlin backend |
+| `spark/database/spark_init.sql` | Database setup script |
+| `spark_db.sql` | phpMyAdmin dump of the database (not needed for a fresh setup) |
+| `sim/spark_adapter_sim.py` | Python hardware simulator |
+| `sim/SPARK_ESP32_multiple_streams/` | ESP32 sketch with simulated meter readings |
+| `final_ino/SPARK_ESP32_PZEM004T/` | ESP32 sketch for the real PZEM-004T meter, with a browser serial monitor |
+| `SPARK_ESP32_PZEM004T/archive/` | Archived earlier version of the real-meter sketch |
 
 ### What you need
 
@@ -25,9 +41,9 @@ Start things in this order: **database, backend, simulator, app.**
 ### Step 1: Database
 
 1. Open the XAMPP Control Panel and start **MySQL**.
-2. Import [`database/kilowhat_init.sql`](database/kilowhat_init.sql) using phpMyAdmin (**Import** tab), or from a terminal:
+2. Import [`spark/database/spark_init.sql`](spark/database/spark_init.sql) using phpMyAdmin (**Import** tab), or from Bash or Command Prompt (PowerShell does not support `<`):
    ```bash
-   mysql -u root < database/kilowhat_init.sql
+   mysql -u root < spark/database/spark_init.sql
    ```
 
 This creates the `kilowhat_db` database with four tables: `outlets`, `groups`, `appliances`, and `sessions`.
@@ -37,7 +53,7 @@ This creates the `kilowhat_db` database with four tables: `outlets`, `groups`, `
 ### Step 2: Backend (`http://localhost:8080`)
 
 ```bash
-cd backend
+cd spark/backend
 ./gradlew bootRun          # Windows PowerShell: .\gradlew.bat bootRun
 ```
 
@@ -48,17 +64,17 @@ curl http://localhost:8080/api/health
 # {"status":"ok","database":"up"}
 ```
 
-The backend connects to `127.0.0.1:3306` as `root` with an empty password (the XAMPP defaults). To change this, edit `application.yml` in the backend's resources folder.
+The backend connects to `127.0.0.1:3306` as `root` with an empty password (the XAMPP defaults). To change this, edit [`application.yml`](spark/backend/src/main/resources/application.yml) or set `KILOWHAT_DB_URL`, `KILOWHAT_DB_USER`, and `KILOWHAT_DB_PASSWORD`.
 
-You can also open the `backend` folder in IntelliJ IDEA and run `KilowhatApplication.kt`.
+You can also open the `spark/backend` folder in IntelliJ IDEA and run `SparkApplication.kt`.
 
 ### Step 3: Python hardware simulator
 
 In a new terminal:
 
 ```bash
-cd simulator
-python kilowhat_adapter_sim.py
+cd sim
+python spark_adapter_sim.py
 ```
 
 A small **control panel** window opens (this is where you plug appliances in), and the **logs stay in the terminal**. Optional settings:
@@ -71,11 +87,11 @@ A small **control panel** window opens (this is where you plug appliances in), a
 
 ### Step 4: Choose how the app reaches your PC
 
-Inside an Android emulator or phone, `localhost` means *the phone itself*, not your PC. Open [`android/app/build.gradle.kts`](android/app/build.gradle.kts) and set the two URLs for your setup:
+Inside an Android emulator or phone, `localhost` means *the phone itself*, not your PC. Open [`spark/android/app/build.gradle.kts`](spark/android/app/build.gradle.kts) and set the two URLs for your setup. The checked-in defaults are `http://192.168.18.68:8080/` and `http://192.168.18.68:8001/` (one PC on a local network), so change them to match yours:
 
 | Setup | Backend URL | Simulator URL | Extra step |
 | :--- | :--- | :--- | :--- |
-| **Android emulator** (default) | `http://10.0.2.2:8080/` | `http://10.0.2.2:8001/` | None |
+| **Android emulator** | `http://10.0.2.2:8080/` | `http://10.0.2.2:8001/` | None |
 | **Phone over USB** | `http://localhost:8080/` | `http://localhost:8001/` | Run `adb reverse tcp:8080 tcp:8080` and `adb reverse tcp:8001 tcp:8001` |
 | **Phone over Wi-Fi** | `http://<your-PC-IP>:8080/` | `http://<your-PC-IP>:8001/` | Find your IP with `ipconfig`; allow ports 8080 and 8001 in Windows Firewall |
 
@@ -83,7 +99,7 @@ These are only the **defaults**. To switch to a different laptop without rebuild
 
 ### Step 5: Run the app
 
-1. Open **Android Studio** and choose **Open**, then select the `android` folder.
+1. Open **Android Studio** and choose **Open**, then select the `spark/android` folder.
 2. Wait for Gradle sync to finish.
 3. Pick your emulator or phone, then press **Run**.
 
@@ -114,13 +130,13 @@ These are only the **defaults**. To switch to a different laptop without rebuild
 
 You can't tell whether the aircon, the old fridge, or somebody's gaming PC is responsible, and you can't compare a month with and without an appliance. Replacing every outlet or appliance with a "smart" one is expensive and not realistic for most homes.
 
-**Kilowhat is an attachment, not a replacement.** The adapter plugs into any outlet you already have. Every appliance plug gets a small RFID tag that you label once (for example "Fridge", owned by "Maria"). From then on, Kilowhat shows consumption per appliance and per person, in real time and over time.
+**SPARK is an attachment, not a replacement.** The adapter plugs into any outlet you already have. Every appliance plug gets a small RFID tag that you label once (for example "Fridge", owned by "Maria"). From then on, SPARK shows consumption per appliance and per person, in real time and over time.
 
 *Future recommendation (out of scope for this prototype):* build the same technology directly into the outlets themselves.
 
 ```mermaid
 flowchart LR
-    A["Appliance plug<br/>with RFID tag"] --> B["Kilowhat adapter box<br/>ESP32 + power meter + RFID reader"]
+    A["Appliance plug<br/>with RFID tag"] --> B["SPARK adapter box<br/>ESP32 + power meter + RFID reader"]
     B -- "Bluetooth: live watts, every 1 s" --> C["Android app"]
     B -- "Wi-Fi: one summary per session" --> D["Kotlin backend"]
     C -- "names, groups, history" --> D
@@ -144,7 +160,7 @@ The app has two parts: an **Android app** (what the user sees) and a **Kotlin ba
 ### Screens
 
 **Real-Time tab** (live view, over Bluetooth)
-- Not connected: instructions and three buttons: **Connect thru NFC** and **Manual Bluetooth Connection** (placeholders for now) and **Demo PY Script** (connects to the simulator).
+- Not connected: instructions and three buttons: **Demo PY Script** (connects to the simulator), **Connect thru NFC** (placeholder, disabled for now), and **Manual Bluetooth Connection** (connects to an ESP32 adapter over Bluetooth Low Energy).
 - Connected: live **Watts, Volts, Amperes** and the **active appliance**, updated every second. A pencil icon next to the outlet ID lets you give the outlet a name. A **Disconnect** button stops the stream.
 
 **Devices tab** (history, over Wi-Fi data)
@@ -218,13 +234,13 @@ Each reading from the PZEM includes voltage, current, power (W), cumulative ener
 
 ### Pairing
 
-The app is meant to pair by **tapping the phone on the NFC tag** on the box. In this prototype NFC and manual Bluetooth pairing are placeholders; see the next section.
+The app is meant to pair by **tapping the phone on the NFC tag** on the box. In this prototype NFC pairing is a placeholder. Use **Manual Bluetooth Connection** for an ESP32 adapter, or **Demo PY Script** for the simulator.
 
 ---
 
 ## 5. The Simulation
 
-Before the hardware is ready, a Python script (`simulator/kilowhat_adapter_sim.py`) plays the role of the adapter box. It follows the same rules as the ESP32 logic above, so the app and backend can be built and tested on one PC.
+Without the hardware, a Python script ([`sim/spark_adapter_sim.py`](sim/spark_adapter_sim.py)) plays the role of the adapter box. It follows the same rules as the ESP32 logic above, so the app and backend can be built and tested on one PC.
 
 ```mermaid
 flowchart LR
@@ -248,7 +264,7 @@ flowchart LR
 ### Demo buttons in the app
 
 - **Demo PY Script** (Real-Time tab): pairs the app with the simulator and starts the live stream.
-- **Connect thru NFC** and **Manual Bluetooth Connection**: visible placeholders for the real connection methods.
+- **Connect thru NFC**: a disabled placeholder. (**Manual Bluetooth Connection** is not a demo button; it connects to real ESP32 firmware.)
 - **Use NFC** (Devices tab, **+** menu): disabled placeholder.
 - **Manual Input** (Devices tab, **+** menu): the stand-in for NFC registration. You type the same Appliance ID you used in the simulator and give it a name.
 
@@ -310,6 +326,22 @@ Every hardware line starts with `[HW ][# BLE]`, where `#` is how many phones are
 
 The simulated outlet identifies itself as `OUTLET_NODE_01`.
 
-### What changes in the next stages
+### Simulator and real hardware
 
-The session summary and the database stay the same when the Python script is replaced by real ESP32 firmware. What changes is the live link: the app will talk Bluetooth Low Energy instead of this simulation's HTTP link.
+The simulator and the ESP32 firmware send session summaries to the same backend. The live link differs: the simulator uses HTTP, while the app talks to ESP32 firmware over Bluetooth Low Energy.
+
+---
+
+## 6. Identifiers that keep the old name
+
+These are deliberately unchanged. Before renaming one, update everything that depends on it at the same time.
+
+| Identifier | Why it stays |
+| :--- | :--- |
+| BLE device name `Kilowhat_OUTLET_NODE_01` and prefix `Kilowhat_` | The firmware advertises it and the app scans for it. The app displays it as `SPARK_...`. |
+| Database `kilowhat_db` | Existing databases and saved sessions use it. |
+| Environment variables `KILOWHAT_BIND_ADDRESS`, `KILOWHAT_PORT`, `KILOWHAT_DB_URL`, `KILOWHAT_DB_USER`, `KILOWHAT_DB_PASSWORD` | Existing local setups may set them. |
+| Android application ID `com.kilowhat.app` | Changing it would install a separate app instead of updating the existing one. The Kotlin package and namespace are `com.spark.app`. |
+| Simulator HTTP `Server` header `KilowhatNode/1.0` | Part of the simulator's HTTP responses. |
+| Text and class names inside the `.ino` sketches, including the serial monitor page title | Firmware contents are unmodified; only folder and file names changed. |
+| `kilowhat-key.jks` | Binary signing keystore, referenced by local Android Studio signing settings. |
