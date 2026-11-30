@@ -1,6 +1,5 @@
 package com.kilowhat.app.data.network
 
-import com.kilowhat.app.BuildConfig
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -35,20 +34,32 @@ object NetworkModule {
         .writeTimeout(10, TimeUnit.SECONDS)
         .build()
 
-    val simulatorApi: SimulatorApi = Retrofit.Builder()
-        .baseUrl(ensureTrailingSlash(BuildConfig.SIMULATOR_BASE_URL))
+    /** Rebuilt by [configure]; read these on each call instead of holding a reference. */
+    @Volatile
+    var simulatorApi: SimulatorApi = createSimulatorApi(ServerConfig.DEFAULT.simulatorUrl)
+        private set
+
+    @Volatile
+    var backendApi: BackendApi = createBackendApi(ServerConfig.DEFAULT.backendUrl)
+        private set
+
+    /** Points both APIs at new addresses. URLs must be normalized by [ServerConfig]. */
+    fun configure(config: ServerConfig) {
+        simulatorApi = createSimulatorApi(config.simulatorUrl)
+        backendApi = createBackendApi(config.backendUrl)
+    }
+
+    private fun createSimulatorApi(baseUrl: String): SimulatorApi = Retrofit.Builder()
+        .baseUrl(baseUrl)
         .client(simulatorOkHttpClient)
         .addConverterFactory(json.asConverterFactory(contentType))
         .build()
         .create(SimulatorApi::class.java)
 
-    val backendApi: BackendApi = Retrofit.Builder()
-        .baseUrl(ensureTrailingSlash(BuildConfig.BACKEND_BASE_URL))
+    private fun createBackendApi(baseUrl: String): BackendApi = Retrofit.Builder()
+        .baseUrl(baseUrl)
         .client(backendOkHttpClient)
         .addConverterFactory(json.asConverterFactory(contentType))
         .build()
         .create(BackendApi::class.java)
-
-    private fun ensureTrailingSlash(url: String): String =
-        if (url.endsWith("/")) url else "$url/"
 }

@@ -10,6 +10,9 @@ import com.kilowhat.app.data.model.ApplianceSummaryDto
 import com.kilowhat.app.data.model.GroupSummaryDto
 import com.kilowhat.app.data.model.SessionItemDto
 import com.kilowhat.app.data.network.ApiResult
+import com.kilowhat.app.data.network.NetworkModule
+import com.kilowhat.app.data.network.ServerConfig
+import com.kilowhat.app.data.network.ServerConfigStore
 import com.kilowhat.app.data.repository.KilowhatRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -149,16 +152,23 @@ class KilowhatViewModel(
     private val _snackbarMessages = Channel<String>(Channel.BUFFERED)
     val snackbarMessages = _snackbarMessages.receiveAsFlow()
 
+    private val serverConfigStore = ServerConfigStore(application)
+    private val _serverConfig = MutableStateFlow(serverConfigStore.load())
+    val serverConfig: StateFlow<ServerConfig> = _serverConfig.asStateFlow()
+
     /** Per-RFID display name cache. Cleared whenever any appliance is registered/renamed. */
     private val applianceNameCache = ConcurrentHashMap<String, String>()
 
     private var streamJob: Job? = null
     private var applianceLookupJob: Job? = null
+    private var outletLookupJob: Job? = null
+    private var devicesJob: Job? = null
     private var outletLookupIdInFlight: String? = null
     private var lastStreamRfid: String? = null
     private var lastResolvedOutletId: String? = null
 
     init {
+        NetworkModule.configure(_serverConfig.value)
         observeBleClient()
     }
 
@@ -345,6 +355,63 @@ class KilowhatViewModel(
 
     fun sendSnackbar(message: String) {
         _snackbarMessages.trySend(message)
+    }
+
+    // ========================================================================
+    // Server Settings
+    // ========================================================================
+
+    /** Saves new server addresses and drops everything loaded from the old ones. */
+    fun updateServerConfig(config: ServerConfig) {
+        val previous = _serverConfig.value
+        if (config == previous) return
+
+        // The demo stream is tied to the old simulator. Disconnect before reconfiguring so the
+        // unpair request still goes to the old address. A BLE connection is unaffected.
+        if (config.simulatorUrl != previous.simulatorUrl &&
+            _realtimeState.value.connectionSource == ConnectionSource.DEMO_SCRIPT
+        ) {
+            disconnect()
+        }
+
+        serverConfigStore.save(config)
+        NetworkModule.configure(config)
+        _serverConfig.value = config
+        sendSnackbar("Server settings saved")
+
+        if (config.backendUrl != previous.backendUrl) {
+            reloadBackendData()
+        }
+    }
+
+    private fun reloadBackendData() {
+        applianceLookupJob?.cancel()
+        outletLookupJob?.cancel()
+        outletLookupIdInFlight = null
+        applianceNameCache.clear()
+
+        _detailState.value = ApplianceDetailUiState()
+        _namingDialogState.value = NamingDialogUiState()
+        _devicesState.value = DevicesUiState(isLoading = true)
+        loadDevicesSummary(isRefresh = false)
+
+        // Re-resolve the names shown on a live connection against the new backend.
+        _realtimeState.update {
+            it.copy(
+                outletCustomName = null,
+                activeApplianceDisplayName = if (it.isAppliancePluggedIn) it.activeApplianceRfid else null
+            )
+        }
+        val realtime = _realtimeState.value
+        if (realtime.isConnected) {
+            if (realtime.outletId.isNotBlank()) {
+                lastResolvedOutletId = realtime.outletId
+                resolveOutletName(realtime.outletId)
+            }
+            if (realtime.isAppliancePluggedIn) {
+                resolveApplianceNameForStream(realtime.activeApplianceRfid)
+            }
+        }
     }
 
     // ========================================================================
@@ -650,7 +717,7 @@ class KilowhatViewModel(
     private fun resolveOutletName(outletId: String) {
         if (outletId.isBlank() || outletLookupIdInFlight == outletId) return
         outletLookupIdInFlight = outletId
-        viewModelScope.launch {
+        outletLookupJob = viewModelScope.launch {
             when (val res = repository.lookupOutlet(outletId)) {
                 is ApiResult.Success -> {
                     _realtimeState.update { state ->
@@ -766,7 +833,9 @@ class KilowhatViewModel(
             }
         }
 
-        viewModelScope.launch {
+        // Cancel any older load so a late reply (e.g. from a previous server) can't overwrite this one.
+        devicesJob?.cancel()
+        devicesJob = viewModelScope.launch {
             when (val res = repository.getGroupsSummary()) {
                 is ApiResult.Success -> {
                     _devicesState.value = DevicesUiState(
