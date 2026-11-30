@@ -175,7 +175,7 @@ class KilowhatBleClient(
 
             if (!hasRequiredPermissions(appContext)) {
                 isRunning = false
-                updateState(BleState.Error("Bluetooth permissions are required to scan for the Kilowhat adapter."))
+                updateState(BleState.Error("Bluetooth permissions are required to scan for the SPARK adapter."))
                 return
             }
 
@@ -935,7 +935,7 @@ class KilowhatBleClient(
         private const val GATT_STATUS_133 = 133
 
         const val SCAN_TIMEOUT_MESSAGE =
-            "Kilowhat adapter not found. Is the ESP32 powered and advertising?"
+            "SPARK adapter not found. Is the ESP32 powered and advertising?"
 
         fun requiredPermissions(): Array<String> =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

@@ -37,9 +37,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.kilowhat.app.ui.theme.JetBrainsMono
 import com.kilowhat.app.ui.NamingDialogStep
 import com.kilowhat.app.ui.NamingDialogUiState
 import com.kilowhat.app.ui.SelectableDeviceUiItem
@@ -443,7 +443,7 @@ private fun SelectableDeviceRow(
                 )
                 Text(
                     text = device.applianceRfid,
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = JetBrainsMono),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

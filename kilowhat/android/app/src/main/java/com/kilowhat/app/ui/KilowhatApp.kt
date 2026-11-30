@@ -7,33 +7,40 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.DevicesOther
+import androidx.compose.material.icons.filled.Power
 import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.DevicesOther
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material.icons.outlined.Power
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,10 +49,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.kilowhat.app.R
+import java.util.Locale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -59,6 +72,9 @@ import com.kilowhat.app.ui.devices.DevicesScreen
 import com.kilowhat.app.ui.realtime.RealtimeScreen
 import com.kilowhat.app.ui.theme.AmberWarning
 import com.kilowhat.app.ui.theme.AmberWarningContainer
+import com.kilowhat.app.ui.theme.SparkCyan
+import com.kilowhat.app.ui.theme.SparkCyanFixed
+import com.kilowhat.app.ui.theme.SparkOnCyanFixed
 
 enum class KilowhatTab(
     val route: String,
@@ -75,8 +91,8 @@ enum class KilowhatTab(
     DEVICES(
         route = "devices",
         label = "Devices",
-        selectedIcon = Icons.Filled.DevicesOther,
-        unselectedIcon = Icons.Outlined.DevicesOther
+        selectedIcon = Icons.Filled.Power,
+        unselectedIcon = Icons.Outlined.Power
     )
 }
 
@@ -166,97 +182,58 @@ fun KilowhatApp(viewModel: KilowhatViewModel) {
     val currentDestination = navBackStackEntry?.destination
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Box(
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                shadowElevation = 1.dp
+            ) {
+                TopAppBar(
+                    title = {
+                        // The logo PNG is square with transparent padding around the wordmark,
+                        // so crop to a wide box to show the mark at header height.
+                        Image(
+                            painter = painterResource(id = R.drawable.spark_logo),
+                            contentDescription = "SPARK logo",
+                            contentScale = ContentScale.Crop,
                             modifier = Modifier
-                                .size(30.dp)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Bolt,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
+                                .height(32.dp)
+                                .width(72.dp)
+                        )
+                    },
+                    actions = {
+                        if (realtimeState.isConnected) {
+                            val isWarningState = realtimeState.connectionSource == ConnectionSource.BLE &&
+                                (realtimeState.bleState is BleState.Reconnecting || realtimeState.isStreamStale)
+                            val badgeText = when {
+                                realtimeState.connectionSource == ConnectionSource.BLE &&
+                                    realtimeState.bleState is BleState.Reconnecting -> "Reconnecting"
+                                realtimeState.connectionSource == ConnectionSource.BLE &&
+                                    realtimeState.isStreamStale -> "No Data"
+                                realtimeState.connectionSource == ConnectionSource.BLE -> "BLE Live"
+                                else -> "Paired"
+                            }
+
+                            LiveStatusPill(
+                                text = badgeText,
+                                isWarning = isWarningState,
+                                modifier = Modifier.padding(end = 16.dp)
                             )
                         }
-                        Text(
-                            text = "Kilowhat",
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                        )
-                    }
-                },
-                actions = {
-                    if (realtimeState.isConnected) {
-                        val isWarningState = realtimeState.connectionSource == ConnectionSource.BLE &&
-                            (realtimeState.bleState is BleState.Reconnecting || realtimeState.isStreamStale)
-                        val badgeContainerColor = if (isWarningState) {
-                            AmberWarningContainer
-                        } else {
-                            MaterialTheme.colorScheme.primaryContainer
-                        }
-                        val badgeDotColor = if (isWarningState) {
-                            AmberWarning
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        }
-                        val badgeTextColor = if (isWarningState) {
-                            AmberWarning
-                        } else {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        }
-                        val badgeText = when {
-                            realtimeState.connectionSource == ConnectionSource.BLE &&
-                                realtimeState.bleState is BleState.Reconnecting -> "Reconnecting"
-                            realtimeState.connectionSource == ConnectionSource.BLE &&
-                                realtimeState.isStreamStale -> "No Data"
-                            realtimeState.connectionSource == ConnectionSource.BLE -> "BLE Live"
-                            else -> "Paired"
-                        }
-
-                        Surface(
-                            color = badgeContainerColor,
-                            shape = CircleShape,
-                            modifier = Modifier.padding(end = 16.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .clip(CircleShape)
-                                        .background(badgeDotColor)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = badgeText,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = badgeTextColor
-                                )
-                            }
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    )
                 )
-            )
+            }
         },
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState)
         },
         bottomBar = {
             NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                tonalElevation = 0.dp
             ) {
                 KilowhatTab.entries.forEach { tab ->
                     val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
@@ -278,8 +255,18 @@ fun KilowhatApp(viewModel: KilowhatViewModel) {
                             )
                         },
                         label = {
-                            Text(text = tab.label)
-                        }
+                            Text(
+                                text = tab.label,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     )
                 }
             }
@@ -338,6 +325,58 @@ fun KilowhatApp(viewModel: KilowhatViewModel) {
                     onNamingDismiss = viewModel::dismissNamingDialog
                 )
             }
+        }
+    }
+}
+
+/** Header connection pill: pulsing cyan dot + label-caps text (amber when degraded). */
+@Composable
+private fun LiveStatusPill(
+    text: String,
+    isWarning: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val pulse = rememberInfiniteTransition(label = "livePulse")
+    val pulseAlpha by pulse.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.4f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = 750), RepeatMode.Reverse),
+        label = "livePulseAlpha"
+    )
+    val pulseScale by pulse.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.85f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = 750), RepeatMode.Reverse),
+        label = "livePulseScale"
+    )
+
+    val containerColor = if (isWarning) AmberWarningContainer else SparkCyanFixed
+    val dotColor = if (isWarning) AmberWarning else SparkCyan
+    val textColor = if (isWarning) AmberWarning else SparkOnCyanFixed
+
+    Surface(
+        color = containerColor,
+        shape = CircleShape,
+        modifier = modifier
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .scale(pulseScale)
+                    .graphicsLayer { alpha = pulseAlpha }
+                    .clip(CircleShape)
+                    .background(dotColor)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = text.uppercase(Locale.US),
+                style = MaterialTheme.typography.labelSmall,
+                color = textColor
+            )
         }
     }
 }

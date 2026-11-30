@@ -7,7 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.kilowhat.app.ui.KilowhatApp
 import com.kilowhat.app.ui.KilowhatViewModel
-import com.kilowhat.app.ui.theme.KilowhatTheme
+import com.kilowhat.app.ui.theme.SparkTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            KilowhatTheme {
+            SparkTheme {
                 KilowhatApp(viewModel = viewModel)
             }
         }

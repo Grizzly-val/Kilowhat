@@ -53,7 +53,7 @@ class KilowhatRepository(
 
     suspend fun getGroupsSummary(): ApiResult<GroupsSummaryResponseDto> = safeApiCall(
         json = json,
-        fallbackNetworkMessage = "Could not reach the Kilowhat backend. Is the server running on port 8080?"
+        fallbackNetworkMessage = "Could not reach the SPARK backend. Is the server running on port 8080?"
     ) {
         backendApi.getGroupsSummary()
     }
@@ -75,7 +75,7 @@ class KilowhatRepository(
 
     suspend fun getAppliancesSummary(): ApiResult<List<ApplianceSummaryDto>> = safeApiCall(
         json = json,
-        fallbackNetworkMessage = "Could not reach the Kilowhat backend. Is the server running on port 8080?"
+        fallbackNetworkMessage = "Could not reach the SPARK backend. Is the server running on port 8080?"
     ) {
         backendApi.getAppliancesSummary()
     }

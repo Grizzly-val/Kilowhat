@@ -2,29 +2,43 @@ package com.kilowhat.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Modern Energy Telemetry Palette
-val EmeraldPrimary = Color(0xFF059669)
-val EmeraldPrimaryDark = Color(0xFF10B981)
-val EmeraldContainerLight = Color(0xFFD1FAE5)
-val OnEmeraldContainerLight = Color(0xFF064E3B)
-val EmeraldContainerDark = Color(0xFF064E3B)
-val OnEmeraldContainerDark = Color(0xFFA7F3D0)
+// SPARK brand palette (from redesign.html design tokens)
+val SparkNavy = Color(0xFF0F1744)          // primary-container: hero card, FAB
+val SparkNavyMuted = Color(0xFF7981B3)     // on-primary-container
+val SparkTeal = Color(0xFF00677D)          // secondary: accent values, units
+val SparkCyan = Color(0xFF50D9FE)          // secondary-container: glow, sparkline
+val SparkCyanFixed = Color(0xFFB3EBFF)     // secondary-fixed: pills, active nav
+val SparkCyanFixedDim = Color(0xFF4CD6FB)  // secondary-fixed-dim
+val SparkOnCyanFixed = Color(0xFF001F27)   // on-secondary-fixed
+val SparkOnCyanFixedVariant = Color(0xFF004E5F)
 
-val TealSecondary = Color(0xFF0D9488)
-val TealSecondaryDark = Color(0xFF2DD4BF)
+// Light surfaces
+val SparkBackgroundLight = Color(0xFFF8F9FF)
+val SparkSurfaceLowestLight = Color(0xFFFFFFFF)
+val SparkSurfaceLowLight = Color(0xFFEFF4FF)
+val SparkSurfaceContainerLight = Color(0xFFE5EEFF)
+val SparkSurfaceHighLight = Color(0xFFDCE9FF)
+val SparkSurfaceHighestLight = Color(0xFFD3E4FE)
+val SparkOnSurfaceLight = Color(0xFF0B1C30)
+val SparkOnSurfaceVariantLight = Color(0xFF46464F)
+val SparkOutline = Color(0xFF767680)
+val SparkOutlineVariant = Color(0xFFC7C5D0)
+
+// Dark surfaces (derived from the same navy hue)
+val SparkBackgroundDark = Color(0xFF081424)
+val SparkSurfaceDark = Color(0xFF0B1C30)
+val SparkSurfaceLowDark = Color(0xFF112439)
+val SparkSurfaceContainerDark = Color(0xFF132A44)
+val SparkSurfaceHighDark = Color(0xFF1A3352)
+val SparkSurfaceHighestDark = Color(0xFF213D60)
+val SparkOnSurfaceDark = Color(0xFFEAF1FF)
+val SparkOnSurfaceVariantDark = Color(0xFFB6C2D6)
+
+// Status
+val SparkError = Color(0xFFBA1A1A)
+val SparkErrorContainer = Color(0xFFFFDAD6)
+val SparkOnErrorContainer = Color(0xFF93000A)
 
 val AmberWarning = Color(0xFFD97706)
 val AmberWarningContainer = Color(0xFFFEF3C7)
-val CrimsonError = Color(0xFFDC2626)
-
-val SlateBackgroundLight = Color(0xFFF8FAFC)
-val SlateSurfaceLight = Color(0xFFFFFFFF)
-val SlateSurfaceVariantLight = Color(0xFFF1F5F9)
-val SlateOnSurfaceLight = Color(0xFF0F172A)
-val SlateOnSurfaceMutedLight = Color(0xFF475569)
-
-val SlateBackgroundDark = Color(0xFF0B131E)
-val SlateSurfaceDark = Color(0xFF111C2D)
-val SlateSurfaceVariantDark = Color(0xFF1E293B)
-val SlateOnSurfaceDark = Color(0xFFF8FAFC)
-val SlateOnSurfaceMutedDark = Color(0xFF94A3B8)
+val AmberOnWarningContainer = Color(0xFF92400E)

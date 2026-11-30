@@ -8,41 +8,67 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val LightColors = lightColorScheme(
-    primary = EmeraldPrimary,
+    primary = SparkTeal,
     onPrimary = Color.White,
-    primaryContainer = EmeraldContainerLight,
-    onPrimaryContainer = OnEmeraldContainerLight,
-    secondary = TealSecondary,
+    primaryContainer = SparkCyanFixed,
+    onPrimaryContainer = SparkOnCyanFixed,
+    secondary = SparkTeal,
     onSecondary = Color.White,
-    background = SlateBackgroundLight,
-    onBackground = SlateOnSurfaceLight,
-    surface = SlateSurfaceLight,
-    onSurface = SlateOnSurfaceLight,
-    surfaceVariant = SlateSurfaceVariantLight,
-    onSurfaceVariant = SlateOnSurfaceMutedLight,
-    error = CrimsonError,
-    onError = Color.White
+    secondaryContainer = SparkCyanFixed,
+    onSecondaryContainer = SparkOnCyanFixedVariant,
+    tertiary = SparkCyan,
+    onTertiary = SparkOnCyanFixed,
+    background = SparkBackgroundLight,
+    onBackground = SparkOnSurfaceLight,
+    surface = SparkSurfaceLowestLight,
+    onSurface = SparkOnSurfaceLight,
+    surfaceVariant = SparkSurfaceContainerLight,
+    onSurfaceVariant = SparkOnSurfaceVariantLight,
+    surfaceContainerLowest = SparkSurfaceLowestLight,
+    surfaceContainerLow = SparkSurfaceLowLight,
+    surfaceContainer = SparkSurfaceContainerLight,
+    surfaceContainerHigh = SparkSurfaceHighLight,
+    surfaceContainerHighest = SparkSurfaceHighestLight,
+    outline = SparkOutline,
+    outlineVariant = SparkOutlineVariant,
+    error = SparkError,
+    onError = Color.White,
+    errorContainer = SparkErrorContainer,
+    onErrorContainer = SparkOnErrorContainer
 )
 
 private val DarkColors = darkColorScheme(
-    primary = EmeraldPrimaryDark,
-    onPrimary = Color(0xFF022C22),
-    primaryContainer = EmeraldContainerDark,
-    onPrimaryContainer = OnEmeraldContainerDark,
-    secondary = TealSecondaryDark,
-    onSecondary = Color(0xFF042F2E),
-    background = SlateBackgroundDark,
-    onBackground = SlateOnSurfaceDark,
-    surface = SlateSurfaceDark,
-    onSurface = SlateOnSurfaceDark,
-    surfaceVariant = SlateSurfaceVariantDark,
-    onSurfaceVariant = SlateOnSurfaceMutedDark,
-    error = Color(0xFFF87171),
-    onError = Color(0xFF450A0A)
+    primary = SparkCyan,
+    onPrimary = SparkOnCyanFixed,
+    primaryContainer = SparkOnCyanFixedVariant,
+    onPrimaryContainer = SparkCyanFixed,
+    secondary = SparkCyanFixedDim,
+    onSecondary = SparkOnCyanFixed,
+    secondaryContainer = SparkOnCyanFixedVariant,
+    onSecondaryContainer = SparkCyanFixed,
+    tertiary = SparkCyan,
+    onTertiary = SparkOnCyanFixed,
+    background = SparkBackgroundDark,
+    onBackground = SparkOnSurfaceDark,
+    surface = SparkSurfaceDark,
+    onSurface = SparkOnSurfaceDark,
+    surfaceVariant = SparkSurfaceContainerDark,
+    onSurfaceVariant = SparkOnSurfaceVariantDark,
+    surfaceContainerLowest = SparkSurfaceDark,
+    surfaceContainerLow = SparkSurfaceLowDark,
+    surfaceContainer = SparkSurfaceContainerDark,
+    surfaceContainerHigh = SparkSurfaceHighDark,
+    surfaceContainerHighest = SparkSurfaceHighestDark,
+    outline = Color(0xFF8B93A7),
+    outlineVariant = Color(0xFF2B3F5C),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = SparkErrorContainer
 )
 
 @Composable
-fun KilowhatTheme(
+fun SparkTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
@@ -50,7 +76,7 @@ fun KilowhatTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = KilowhatTypography,
+        typography = SparkTypography,
         content = content
     )
 }

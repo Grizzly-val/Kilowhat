@@ -376,7 +376,7 @@ class KilowhatViewModel(
         bleClient.stop()
         resetStreamLookupTracking()
 
-        val msg = "Bluetooth permissions are required to scan and connect to the Kilowhat adapter."
+        val msg = "Bluetooth permissions are required to scan and connect to the SPARK adapter."
         _realtimeState.value = RealtimeUiState(
             connectionSource = ConnectionSource.BLE,
             bleState = BleState.Error(msg),
@@ -396,7 +396,7 @@ class KilowhatViewModel(
         }
         bleClient.stop()
         resetStreamLookupTracking()
-        val msg = "Bluetooth is turned off. Enable Bluetooth to connect to the Kilowhat adapter."
+        val msg = "Bluetooth is turned off. Enable Bluetooth to connect to the SPARK adapter."
         _realtimeState.value = RealtimeUiState(
             connectionSource = ConnectionSource.BLE,
             bleState = BleState.Error(msg),

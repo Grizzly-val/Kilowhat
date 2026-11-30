@@ -36,9 +36,9 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.kilowhat.app.ui.theme.JetBrainsMono
 import com.kilowhat.app.data.model.SessionItemDto
 import com.kilowhat.app.ui.ApplianceDetailUiState
 import com.kilowhat.app.util.TimeFormatters
@@ -87,7 +87,7 @@ fun DeviceDetailSheet(
                     ) {
                         Text(
                             text = state.applianceRfid,
-                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMono),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
@@ -114,7 +114,7 @@ fun DeviceDetailSheet(
                         Text(
                             text = "${TimeFormatters.formatWh(state.totalWhConsumed)} Wh",
                             style = MaterialTheme.typography.titleMedium.copy(
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = JetBrainsMono,
                                 fontWeight = FontWeight.Bold
                             ),
                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -263,7 +263,7 @@ private fun SessionRowCard(session: SessionItemDto) {
                     if (!session.outletName.isNullOrBlank() && !session.outletId.isNullOrBlank()) {
                         Text(
                             text = "(${session.outletId})",
-                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMono),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -272,7 +272,7 @@ private fun SessionRowCard(session: SessionItemDto) {
                 Text(
                     text = "${TimeFormatters.formatWh(session.totalWhConsumed)} Wh",
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = JetBrainsMono,
                         fontWeight = FontWeight.Bold
                     ),
                     color = MaterialTheme.colorScheme.primary
